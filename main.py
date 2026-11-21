@@ -30,10 +30,24 @@ posts: list[dict] = [
 def get_results(request:Request):
     return templates.TemplateResponse(request,"home.html",{"posts":posts, "title":"Fast api by python"})
 
+
+@app.get("/post/{post_id}", include_in_schema=False, name="post")
+def post_page(request: Request, post_id: int):
+    for post in posts:
+        if post["id"] == post_id:
+            title = post["title"][:50]
+            return templates.TemplateResponse(
+                request, "post.html", {"post": post, "title": title}
+            )
+    return HTTPException(
+        status_code=status.HTTP_204_NO_CONTENT, detail="Post not found"
+    )
+
+
 #end html response services
 
 @app.get("/api/posts")
-def get_post():
+def get_posts():
     return posts
 
 
@@ -42,4 +56,4 @@ def get_post(post_id:int):
     for post in posts:
         if post['id'] == post_id:
             return post
-    return HTTPException(status_code=status.HTTP_204_NO_CONTENT, detail="POst not found")
+    return HTTPException(status_code=status.HTTP_204_NO_CONTENT, detail="Post not found")
