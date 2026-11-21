@@ -31,7 +31,7 @@ def get_results(request:Request):
     return templates.TemplateResponse(request,"home.html",{"posts":posts, "title":"Fast api by python"})
 
 
-@app.get("/post/{post_id}", include_in_schema=False, name="post")
+@app.get("/post/{post_id}", include_in_schema=False, name="post_page")
 def post_page(request: Request, post_id: int):
     for post in posts:
         if post["id"] == post_id:
