@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request , HTTPException, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -42,6 +42,4 @@ def get_post(post_id:int):
     for post in posts:
         if post['id'] == post_id:
             return post
-    return {
-        "error": "Unable to fine the post"
-    }
+    return HTTPException(status_code=status.HTTP_204_NO_CONTENT, detail="POst not found")
