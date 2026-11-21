@@ -35,3 +35,13 @@ def get_results(request:Request):
 @app.get("/api/posts")
 def get_post():
     return posts
+
+
+@app.get("/api/post/{post_id}")
+def get_post(post_id:int):
+    for post in posts:
+        if post['id'] == post_id:
+            return post
+    return {
+        "error": "Unable to fine the post"
+    }
