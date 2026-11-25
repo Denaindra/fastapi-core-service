@@ -109,6 +109,17 @@ def create_user(user:UserCreate, db:Annotated[Session, Depends(get_db)]):
     db.refresh(new_user)
     return new_user
 
+#get user
+@app.get("/api/users/{user_id}", response_model=UserResponse)
+def get_user(user_id: int, db: Annotated[Session, Depends(get_db)]):
+    result = db.execute(
+        select(dbModel.User).where(dbModel.User.id == user_id),
+    )
+    user = result.scalars().first()
+    if user:
+        return user
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
 
 # Create Post
 @app.post("/api/posts",response_model=PostResponse, status_code=status.HTTP_201_CREATED,)
