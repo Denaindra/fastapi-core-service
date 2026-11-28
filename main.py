@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 import database.models as dbModel
 from database.databases import Base, engine, get_db
 from schmas.schemas import PostCreate, PostResponse
-from schmas.userSchemas import UserCreate, UserResponse
+from schmas.userSchemas.schemas import UserCreate, UserResponse
 
 Base.metadata.create_all(bind=engine) #create all tables when application startup
 
