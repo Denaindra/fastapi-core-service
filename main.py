@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 import database.models as dbModel
 from database.databases import Base, engine, get_db
-from schmas.schemas import PostCreate, PostResponse
+from schmas.schemas import PostCreate, PostResponse, PostUpdate
 from schmas.userSchemas.schemas import UserCreate, UserResponse
 
 Base.metadata.create_all(bind=engine) #create all tables when application startup
@@ -132,6 +132,28 @@ def update_post_full(
     post.title = post_data.title
     post.content = post_data.content
     post.user_id = post_data.user_id
+
+    db.commit()
+    db.refresh(post)
+    return post
+
+#PATCH the post
+@app.patch("/api/posts/{post_id}", response_model=PostResponse)
+def update_post_partial(
+    post_id: int,
+    post_data: PostUpdate,
+    db: Annotated[Session, Depends(get_db)],
+):
+    result = db.execute(select(dbModel.Post).where(dbModel.Post.id == post_id))
+    post = result.scalars().first()
+    if not post:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Post not found"
+        )
+
+    update_data = post_data.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(post, field, value)
 
     db.commit()
     db.refresh(post)
